@@ -1,55 +1,63 @@
-// Importa Express para crear la aplicación web
+// Importa dependencias
 import express from "express";
-
-// Importa CORS para permitir solicitudes desde otros dominios (por ejemplo, desde el frontend)
 import cors from "cors";
+import db from "./models/index.js";
+import authRoutes from "./routes/auth.routes.js";
+import userRoutes from "./routes/user.routes.js";
 
-// Importa los modelos y configuración de Sequelize (ORM para la base de datos)
-import db from "../JWT03/models/index.js";
-
-// Importa las rutas de autenticación (signup, signin)
-import authRoutes from "../JWT03/routes/auth.routes.js";
-
-// Importa las rutas protegidas por roles de usuario
-import userRoutes from "../JWT03/routes/user.routes.js";
-
-// Crea una instancia de la aplicación Express
+// Inicializa la app
 const app = express();
 
-// Configura las opciones de CORS para permitir acceso desde el frontend en el puerto 8080
-const corsOptions = {
-  origin: "http://localhost:8080",
-};
+// Configura CORS (permite acceso desde cualquier origen)
+app.use(cors({ origin: "*" }));
 
-// Aplica el middleware de CORS a la aplicación
-app.use(cors(corsOptions));
-
-// Middleware para analizar solicitudes con cuerpo en formato JSON
+// Middlewares
 app.use(express.json());
-
-// Middleware para analizar solicitudes con cuerpo en formato URL-encoded (formularios)
 app.use(express.urlencoded({ extended: true }));
 
-// Ruta simple para probar que el servidor está funcionando
+// ✅ Ruta visual principal para Render
 app.get("/", (req, res) => {
-  res.json({ message: "Welcome to the Node.js JWT Authentication API." });
+  res.send(`
+    <html>
+      <head>
+        <title>Servidor Node.js en Render</title>
+        <style>
+          body { 
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+          }
+          h1 { color: #007bff; }
+          p { font-size: 18px; }
+          code { background: #eaeaea; padding: 4px 8px; border-radius: 4px; }
+        </style>
+      </head>
+      <body>
+        <h1>🚀 Servidor Node.js activo en Render</h1>
+        <p>Todo está funcionando correctamente 🎉</p>
+        <p>Puedes probar tus endpoints en <code>/api/auth</code> o <code>/api/test</code></p>
+      </body>
+    </html>
+  `);
 });
 
-// Define la ruta base para autenticación: /api/auth/signup y /api/auth/signin
+// Rutas API
 app.use("/api/auth", authRoutes);
-
-// Define la ruta base para pruebas de acceso según el rol del usuario: /api/test
 app.use("/api/test", userRoutes);
 
-// Define el puerto en el que escuchará el servidor. Usa 3000 por defecto si no se proporciona variable de entorno
+// Puerto
 const PORT = process.env.PORT || 3000;
 
-// Sincroniza los modelos con la base de datos (sin borrar datos si force es false)
-// Luego inicia el servidor y escucha en el puerto definido
+// Sincroniza la base de datos y levanta el servidor
 db.sequelize.sync({ force: false }).then(() => {
-  console.log("Database synchronized");
+  console.log("✅ Base de datos sincronizada correctamente");
 
   app.listen(PORT, () => {
-    console.log(`Server is running on port ${PORT}.`);
+    console.log(`🚀 Servidor corriendo en el puerto ${PORT}`);
   });
 });
